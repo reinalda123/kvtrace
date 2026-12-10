@@ -1,0 +1,21 @@
+[package]
+name = "kvtrace-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "kvtrace"
+path = "src/main.rs"
+
+[dependencies]
+kvtrace-core = { path = "../kvtrace-core" }
+anyhow.workspace = true
+clap.workspace = true
+eframe.workspace = true
+egui_extras.workspace = true
+image.workspace = true
+resvg.workspace = true
+rfd.workspace = true
+serde.workspace = true
+serde_json.workspace = true

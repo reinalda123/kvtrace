@@ -1,0 +1,13 @@
+[package]
+name = "kvtrace-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+thiserror.workspace = true
+image.workspace = true
+ort.workspace = true
+rayon.workspace = true
+serde.workspace = true

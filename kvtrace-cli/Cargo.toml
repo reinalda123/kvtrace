@@ -1,0 +1,13 @@
+[package]
+name = "kvtrace-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+image.workspace = true
+kvtrace-core = { path = "../kvtrace-core" }
+serde.workspace = true
+serde_json.workspace = true

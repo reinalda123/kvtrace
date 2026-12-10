@@ -1,10 +1,10 @@
-; Installer for the kvtrace desktop app (PyInstaller one-folder build in dist\kvtrace).
+; Installer for the kvtrace v2.0 desktop & CLI application (Rust unified binary).
 ; Build: installer\build_installer.ps1  ->  dist\installer\kvtrace-<version>-setup.exe
 ; Per-user install by default (no admin needed); the setup can be switched to all users in its first page.
 
 #define AppName "kvtrace"
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "2.0.0"
 #endif
 #define AppExe "kvtrace.exe"
 
@@ -29,24 +29,43 @@ LZMANumBlockThreads=6
 WizardStyle=modern
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName} {#AppVersion}
+CreateUninstallRegKey=not IsSandboxTest
 CloseApplications=yes
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Check: not IsSandboxTest
+
+[Dirs]
+Name: "{app}\models"
 
 [Files]
-Source: "..\dist\kvtrace\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\kvtrace\kvtrace.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\dist\kvtrace\onnxruntime.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\dist\kvtrace\onnxruntime_providers_shared.dll"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\dist\kvtrace\models\flat3x.onnx"; DestDir: "{app}\models"; Flags: ignoreversion skipifsourcedoesntexist
 
 [Icons]
-Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"
-Name: "{group}\{cm:UninstallProgram,{#AppName}}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"; Check: not IsSandboxTest
+Name: "{group}\{cm:UninstallProgram,{#AppName}}"; Filename: "{uninstallexe}"; Check: not IsSandboxTest
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon; Check: not IsSandboxTest
+Name: "{app}\_shortcuts\{#AppName}"; Filename: "{app}\{#AppExe}"; Check: IsSandboxTest
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 
+[InstallDelete]
+Type: filesandordirs; Name: "{app}\_internal"; Check: not IsSandboxTest
+
 [UninstallDelete]
-Type: filesandordirs; Name: "{app}\_internal\__pycache__"
+Type: dirifempty; Name: "{app}\models"
+Type: dirifempty; Name: "{app}\_shortcuts"
+Type: dirifempty; Name: "{app}"
+
+[Code]
+function IsSandboxTest: Boolean;
+begin
+  Result := ExpandConstant('{param:SANDBOX|0}') = '1';
+end;
